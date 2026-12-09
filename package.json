@@ -1,0 +1,87 @@
+{
+  "name": "gw-inki-dsh",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin for Chinese government-document writing: it analyses the register, structure, point-selection and metaphor of document templates in your folders, retrieves published official documents from gov.cn and other government sites as references, and drafts new documents in that same house style.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "manifest.json",
+    "icon.svg",
+    "安装说明.md",
+    "lib",
+    "locale",
+    "references",
+    "scripts",
+    "docs",
+    "test"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "fanben",
+    "范本",
+    "仿写",
+    "公文",
+    "writing"
+  ],
+  "author": "onlyLT",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onlyLT/GW-inki-dsh.git"
+  },
+  "homepage": "https://github.com/onlyLT/GW-inki-dsh#readme",
+  "bugs": {
+    "url": "https://github.com/onlyLT/GW-inki-dsh/issues"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-modules"
+      ]
+    }
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-skill": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-skill": "^0.1.0-rc.6 || >=0.2.0-rc.2 <0.3.0-0",
+    "@deepseek-ai/schemastery": ">=3.18.1"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

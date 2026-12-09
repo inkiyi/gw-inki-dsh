@@ -1,113 +1,107 @@
-# gw-inki-dsh
-偏向财税方面的公文写作插件
+# gw-inki-dsh · 范本仿写
 
+DeepSeek Harness 插件：学习指定文件夹里公文范本的**文体、结构、要点归纳方式、比喻用法**，到互联网上检索**国务院、人民日报、各级政府公开的总结、计划、专报**作比对样本，然后按学到的那一套写法起草新文稿。
 
-# 安装说明（移植到其他设备）
+## 安装
 
-本插件：**范本仿写** — 学习公范例本的文体/结构/要点归纳/比喻用法，联网检索国务院、人民日报、各级政府的权威公文作比对，按学到的写法起草新稿。
-
----
-
-## 一、环境要求
-
-- **DeepSeek Harness**（桌面版或 `dsh` CLI）。插件依赖宿主提供的 `@deepseek-ai/schemastery`，随宿主一起来，不需要单独安装。
-- **Node.js ≥ 22.19**（宿主自带运行时，一般无需另装）。
-- 宿主版本建议 **0.2.2-rc.x 及以上**（本插件在该版本上验证）。版本差异可能导致客户端界面不显示。
-
----
-
-## 二、安装（两种方式，推荐方式 A）
-
-### 方式 A：解压后按目录安装（推荐，已验证）
-
-1. 把 `gw-inki-dsh-0.1.0.zip` 解压到任意固定目录，例如
-   `D:\dsh-plugins\gw-inki-dsh`
-   （解压后该目录里应当直接看到 `package.json`、`index.js`、`lib\` 等）
-2. 打开 DeepSeek Harness → **Plugins（插件）** → **Add plugin（添加插件）** → 选择上面那个目录
-3. 按提示确认安装
-4. **新开一个会话**（工具列表在会话开始时确定，旧会话里看不到新工具）
-5. 到 **Settings（设置）→ 范本仿写** 确认设置页出现
-
-> **⚠ 重要：不要把插件目录放在 DSH 的会话工作区里。**
-> 本机实测：同一份内容放在 `...\deepseek-harness\default-workspace\` 下安装会激活失败
-> （`Cannot read properties of undefined (reading 'validate')`），
-> 复制到 `D:\dsh-plugins\` 这类普通目录后即可正常激活。
-> 建议始终放在会话工作区**之外**的固定目录。
-
-### 方式 B：直接装 tgz
-
-如果宿主支持从 tarball 安装，也可以：
+**Plugins → Add plugin → 选择本目录**（本地目录安装），或：
 
 ```
-dsh plugin add <路径>\gw-inki-dsh-0.1.0.tgz
+dsh plugin add <本目录绝对路径>
 ```
 
-> **注意**：本机实测中，tgz 直接安装曾出现激活失败（`Cannot read properties of undefined (reading 'validate')`），而**解压后按目录安装正常**。如果方式 B 装完在 Plugins 里显示未激活，请改用方式 A——两者装的是同一份内容。---
+安装后即在 agent 的 skill 目录中出现 `gw-inki-dsh`，可用 `/gw-inki-dsh` 直接调用，也可由模型按描述自动触发。
 
-## 三、安装后怎么确认成功
-
-1. **Plugins 列表**：出现 `gw-inki-dsh` 且状态为已启用/active。
-2. **设置页**：`Settings → 范本仿写`，能看到「参考文档搜索范围」「联网检索站点」等选项。
-3. **侧边栏**：会话右侧栏展开后，出现「范本」标签。
-4. **工具**：新会话里问一句"扫描一下我的范本文件夹"，模型应调用到三个工具之一。
-
----
-
-## 四、三个工具
-
-| 工具 | 作用 |
-|---|---|
-| `fanben_scan` | 扫描目录里的范本（.docx/.txt/.md），列文种初判与篇幅 |
-| `fanben_analyze` | 对一份范本出四维分析：文体、结构、要点归纳、比喻 |
-| `fanben_fetch_official` | 检索并抓取权威公文原文（11 个政务站点，可限定站点） |
-
-## 五、首次使用建议
-
-1. 进 **Settings → 范本仿写**，把「参考文档搜索范围」设成你放范本的目录
-2. 勾选常用的「联网检索站点」（默认只选了 gov.cn 和人民网）
-3. 点「预览搜索结果」确认能扫到文件
-4. 回会话里说：`照着 <某个范本> 的写法，帮我写一份 XX`
-
----
-
-## 六、自带的自检工具
-
-包内 `test\` 与 `scripts\` 可用来验证这份副本本身是否完好（需要 `node`）：
+## 组成
 
 ```
-node test\engine.test.mjs        # 分析引擎
-node test\sites.test.mjs         # 站点目录与过滤
-node scripts\check-sites.mjs     # 11 个站点抓取体检（需联网）
+index.js                插件入口：注册 skill provider 与三个工具
+client.js               客户端半：设置页（settings.section）+ 侧栏面板（sidebar.right.pane.tab）
+SKILL.md                指令体（工作流、硬规则、输出契约）
+lib/
+  extract.mjs           范本抽取：.docx（自解 ZIP+OOXML，无三方依赖）/.txt/.md
+  analyze.mjs           机械分析：文体 / 结构 / 要点归纳 / 比喻
+  genre.mjs             文种判定（标题词 + 版头特征 + 结构词，带置信度与依据）
+  sources.mjs           权威来源白名单、检索式构造、网页正文提取
+  config.mjs            配置归一化与优先级（参数 > 配置 > 默认）
+  config-schema.mjs     配置 schema 定义（宿主可识别）
+  schema.mjs            schemastery 定位（宿主提供，随符号链接安装也能找到）
+references/
+  genre-handbook.md     文种手册：各类材料的结构骨架与口径要点
+  style-dimensions.md   仿写四维度的判定标准与常见误判
+  metaphor-library.md   比喻分类库（政务工具 / 景物意象 / 政策比喻）
+  authoritative-sources.md  权威来源清单与检索方法
+  negative-checklist.md 负面清单：抄写腔、结构漂移、比喻失度、事实风险
+docs/DETAIL.md          插件详情页
+locale/                 zh.json / en.json 显示元数据
+icon.svg                插件图标
+test/                   分析引擎、.docx 抽取、配置路由、端到端与真实网络的单元测试
 ```
 
-全部通过说明包内容完整。共 69 项测试。
+## 两个界面
 
----
+**设置页**（Settings → 范本仿写）
 
-## 七、常见问题
+- 参考文档搜索范围：增删目录，相对路径按会话工作区解析，绝对路径直接用
+- 联网检索站点：勾选限定 11 个权威站点——中国政府网、人民日报/人民网、新华网、财政部、发改委、统计局、国家税务总局、国家税务总局江苏省税务局、国家税务总局江苏省南京市税务局、江苏省人民政府、南京市人民政府。选中即硬过滤，结果只落在所选站点内
+- 每次最多返回几条原文、目录递归深度、默认年份
+- 「预览搜索结果」按钮当场扫一遍当前范围，列出能扫到的范本及其文种初判
 
-**Q：装完在 Plugins 里显示"未激活"。**
-按顺序排查：
-1) **插件目录是否放在 DSH 的会话工作区里面**——这是本机遇到过的唯一原因，挪到 `D:\dsh-plugins\` 这类普通目录重装即可；
-2) 是否用了方式 B（tgz 直装）——改用方式 A 解压后按目录安装。
+**侧栏面板**（会话右侧「范本」标签）
 
-**Q：设置页/侧边栏看不到。**
-1) 刷新页面；2) 确认宿主版本 ≥ 0.2.2-rc；3) 侧边栏标签需要右侧栏处于展开状态。
+- 列出当前范围内的范本，可按路径或文种过滤
+- 点一份即出四维分析：文种、文体、结构、要点归纳、比喻
+- 内嵌权威公文检索：填主题词与文种，直出 gov.cn 等站点的原文链接与字数
 
-**Q：工具调用不到。**
-工具列表在会话开始时快照，**必须新开会话**。
+两个界面读写的是同一份配置（Host 侧的 `/gw-inki-dsh/settings` 路由），改一处两边都生效。
 
-**Q：安装时出现 peerDependencies 警告。**
-正常。`@deepseek-ai/cordis`、`dsh-skill`、`schemastery` 都由宿主提供，插件不随包携带；该警告不影响使用。
+## 设计原则
 
-**Q：某个政务站点抓不到内容。**
-先跑 `node scripts\check-sites.mjs` 看该站点是否可达。若首页正常但抓不到正文，多是该站点用 JS 渲染或改了版式，需要针对性调整提取规则。
+**工具给事实，模型下判断。**
 
-**Q：联网检索结果不在我勾选的站点内。**
-正常行为会做硬过滤只保留所选站点；若所选站点内确实无命中，会退回全部权威站点，并在结果末尾明确标注"已退回"，避免让你误以为限定住了。
+`fanben_analyze` 只做确定性统计：句长分布、层级序号、篇幅占比、数字密度、比喻信号词命中。它不回答"这份材料好不好"。判断——"这是通知体还是报告体""要点归纳落在动作上吗""比喻该用政务型还是景物型"——由模型依据 `references/style-dimensions.md` 的映射表完成。
 
----
+这样分工的好处：统计结果可复现、不随模型抖动；语义归纳保持灵活。
 
-## 八、许可
+**学机制不抄句子。**
 
-MIT。见 `LICENSE`。
+从范本提取的是结构骨架、归纳动作、句式模板、比喻用法。范本原句只作证据，不作料。抄写腔是仿写失败的头号原因，因此 `references/negative-checklist.md` 把"直接搬用范本原句"列为 P1 首要检查项。
+
+**事实不杜撰。**
+
+材料里没有的数字、文号、人名、日期一律 `【待补：…】`；起草者代拟的设计性内容用 `【示意·待核】`，两者不混用。联网检索到的权威公文只作写法参照，逐条标 URL 与站点名，绝不当作用户单位的数据。
+
+**工具给事实，界面给入口。**
+
+设置页与侧栏面板共用 Host 侧 `/gw-inki-dsh/settings` 路由读写配置，改一处两边生效。配置优先级：调用参数 > 设置里的值 > 内置默认。
+
+## 开发
+
+```bash
+node test/engine.test.mjs      # 分析引擎
+node test/docx.test.mjs        # .docx 抽取
+node test/integration.test.mjs  # 端到端
+node test/config.test.mjs      # 配置与 Host 路由
+node test/sites.test.mjs       # 站点目录、嵌套去冗余、硬过滤、跳转壳
+node test/live.test.mjs        # 真实网络（gov.cn）
+node scripts/smoke-route.mjs   # 对活着的 Host 路由做冒烟（需先启动 DSH）
+```
+
+**站点抓取体检**（想知道某个站点还能不能抓时跑它）：
+
+```bash
+node scripts/check-sites.mjs                  # 逐个站点：首页可达性 + 正文抽取质量
+node scripts/probe-site.mjs <列表页地址>       # 单站点深挖：抽几条真实正文页测容器命中率
+```
+
+`check-sites.mjs` 用 Node 原生 fetch 直连，不经过 DSH 的 web 服务，所以它测的是"站点本身可不可达、正文能不能抽干净"，与检索服务无关。
+
+测试无需构建步骤。`.docx` 解析用 Node 内置 `zlib` 解 ZIP，不依赖 `python-docx` 等三方库——所以插件可以无构建脚本安装。
+
+`schemastery` 由宿主提供（peerDependency）。插件被安装成 profile 里的符号链接时，Node 的模块解析走不到宿主目录，`lib/schema.mjs` 会退回从 `DSH_INSTALL_DIR` 定位它。
+
+`scripts/make_fixture.py` 用 `python-docx` 生成测试用的 `.docx` 样本（仅开发时需要，运行插件不需要 Python）。
+
+## 许可
+
+MIT

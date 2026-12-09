@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="范本仿写">
+  <defs>
+    <linearGradient id="fbw-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDFCFA"/>
+      <stop offset="1" stop-color="#E8E4DC"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 左侧范本：一张有文字行的纸 -->
+  <g>
+    <path d="M7 5.5h13.5L25 10v14.5a1.5 1.5 0 0 1-1.5 1.5h-16A1.5 1.5 0 0 1 6 24.5V7a1.5 1.5 0 0 1 1-1.5Z" fill="url(#fbw-paper)"/>
+    <path d="M20.5 5.5 25 10h-4.5Z" fill="#CFC8BB"/>
+    <!-- 范本上的文字行 -->
+    <g fill="#8C8677">
+      <rect x="9" y="13" width="11" height="1.5" rx="0.75"/>
+      <rect x="9" y="16.5" width="13" height="1.5" rx="0.75"/>
+      <rect x="9" y="20" width="9" height="1.5" rx="0.75"/>
+    </g>
+    <!-- 左侧红头标识条 -->
+    <rect x="9" y="9" width="6" height="1.8" rx="0.9" fill="#C0392B"/>
+  </g>
+
+  <!-- 右侧仿写稿：略小、前倾，叠在范本之上 -->
+  <g transform="rotate(6 24 20)">
+    <path d="M17 11h10.5L31 14.5v12A1.5 1.5 0 0 1 29.5 28h-11A1.5 1.5 0 0 1 17 26.5v-14A1.5 1.5 0 0 1 17 11Z" fill="#FFFFFF"/>
+    <path d="M27.5 11 31 14.5h-3.5Z" fill="#D8D2C6"/>
+    <!-- 仿写稿上的文字行（与范本同构但更短，表示"照着写"） -->
+    <g fill="#B4AE9F">
+      <rect x="19.5" y="17" width="8.5" height="1.4" rx="0.7"/>
+      <rect x="19.5" y="20" width="10" height="1.4" rx="0.7"/>
+      <rect x="19.5" y="23" width="6" height="1.4" rx="0.7"/>
+    </g>
+    <rect x="19.5" y="14" width="4.5" height="1.6" rx="0.8" fill="#C0392B"/>
+  </g>
+
+  <!-- 箭头：由范本指向仿写稿 -->
+  <g stroke="#2E7D6F" stroke-width="1.6" stroke-linecap="round" fill="none">
+    <path d="M12.5 30.5h11"/>
+  </g>
+  <path d="M25.2 28.4 28.2 30.5l-3 2.1Z" fill="#2E7D6F"/>
+</svg>
